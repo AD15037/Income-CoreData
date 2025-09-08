@@ -6,3 +6,20 @@
 //
 
 import Foundation
+import CoreData
+
+//Singleton
+class DataManager {
+    
+    let container = NSPersistentContainer(name: "IncomeData")
+    static let shared = DataManager()
+    
+    private init() {
+        container.loadPersistentStores { storeDescription, error in
+            if let error = error {
+                print(error.localizedDescription)
+            }
+        }
+    }
+    
+}
