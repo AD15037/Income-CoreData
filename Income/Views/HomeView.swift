@@ -4,7 +4,19 @@
 //
 //
 
+/*
+ CoreData Steps below:-
+ 1. Persistence Container -> Entity
+ 2. DataManager -> Managed Object Context
+ 3. Create
+ 4. Read -> FetchRequest
+ 5. Update
+ 6. Delete
+ 7. In Memory Persistence Store (Previews)
+*/
+
 import SwiftUI
+import CoreData
 
 struct HomeView: View {
     
