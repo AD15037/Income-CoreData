@@ -22,7 +22,7 @@ struct HomeView: View {
     
     @State private var transactions: [Transaction] = []
     @State private var showAddTransactionView = false
-    @State private var transactionToEdit: Transaction?
+    @State private var transactionToEdit: TransactionItem?
     @State private var showSettings = false
     
     @FetchRequest(sortDescriptors: []) var transactionsCoreData: FetchedResults<TransactionItem>
@@ -134,14 +134,12 @@ struct HomeView: View {
                     BalanceView()
                     List {
                         ForEach(displayTransactions) { transaction in
-                            TransactionView(transaction: transaction)
-                                .foregroundStyle(.black)
-//                            Button(action: {
-//                                transactionToEdit = transaction
-//                            }, label: {
-//                                TransactionView(transaction: transaction)
-//                                    .foregroundStyle(.black)
-//                            })
+                            Button(action: {
+                                transactionToEdit = transaction
+                            }, label: {
+                                TransactionView(transaction: transaction)
+                                    .foregroundStyle(.black)
+                            })
                         }
                         .onDelete(perform: delete)
                     }

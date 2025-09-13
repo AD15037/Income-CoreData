@@ -14,7 +14,7 @@ struct AddTransactionView: View {
     @State private var alertMessage = ""
     @State private var showAlert = false
     @Binding var transactions: [Transaction]
-    var transactionToEdit: Transaction?
+    var transactionToEdit: TransactionItem?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.managedObjectContext) private var viewContext
     
@@ -59,14 +59,18 @@ struct AddTransactionView: View {
 //                let transaction = Transaction(title: transactionTitle, type: selectedTransactionType, amount: amount, date: Date())
                 
                 if let transactionToEdit = transactionToEdit {
-                    guard let indexOfTransaction = transactions.firstIndex(of: transactionToEdit) else {
+                    transactionToEdit.title = transactionTitle
+                    transactionToEdit.amount = amount
+                    transactionToEdit.type = Int16(selectedTransactionType.rawValue)
+                    transactionToEdit.date = transactionToEdit.wrappedDate                    //No need to write this line because we are passing the same date so this line is redundant
+                    do {
+                        try viewContext.save()
+                    } catch {
                         alertTitle = "Something went wrong"
                         alertMessage = "Cannot update this transaction right now."
                         showAlert = true
                         return
                     }
-                    let transaction = Transaction(title: transactionTitle, type: selectedTransactionType, amount: amount, date: transactionToEdit.date)
-                    transactions[indexOfTransaction] = transaction
                 } else {
                     
                     let transaction = TransactionItem(context: viewContext)
@@ -107,8 +111,8 @@ struct AddTransactionView: View {
         .onAppear(perform: {
             if let transactionToEdit = transactionToEdit {
                 amount = transactionToEdit.amount
-                transactionTitle = transactionToEdit.title
-                selectedTransactionType = transactionToEdit.type
+                transactionTitle = transactionToEdit.wrappedTitle
+                selectedTransactionType = transactionToEdit.wrappedTransactionType
             }
         })
         .padding(.top)
