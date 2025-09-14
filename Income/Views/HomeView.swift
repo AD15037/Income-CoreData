@@ -19,13 +19,12 @@ import SwiftUI
 import CoreData
 
 struct HomeView: View {
-    
-    @State private var transactions: [Transaction] = []
+        
     @State private var showAddTransactionView = false
     @State private var transactionToEdit: TransactionItem?
     @State private var showSettings = false
     
-    @FetchRequest(sortDescriptors: []) var transactionsCoreData: FetchedResults<TransactionItem>
+    @FetchRequest(sortDescriptors: []) var transactions: FetchedResults<TransactionItem>
     
     @AppStorage("orderDescending") var orderDescending = false
     @AppStorage("filterMinimum") var filterMinimum = 0.0
@@ -41,7 +40,7 @@ struct HomeView: View {
     }
     
     private var displayTransactions: [TransactionItem] {
-        let sortedTransactions = orderDescending ? transactionsCoreData.sorted(by: { $0.wrappedDate < $1.wrappedDate }) : transactionsCoreData.sorted(by: { $0.wrappedDate > $1.wrappedDate })
+        let sortedTransactions = orderDescending ? transactions.sorted(by: { $0.wrappedDate < $1.wrappedDate }) : transactions.sorted(by: { $0.wrappedDate > $1.wrappedDate })
         guard filterMinimum > 0 else {
             return sortedTransactions
         }
@@ -50,18 +49,18 @@ struct HomeView: View {
     }
     
     private var expenses: String {
-        let sumExpenses = transactionsCoreData.filter({ $0.wrappedTransactionType == .expense }).reduce(0, { $0 + $1.amount })
+        let sumExpenses = transactions.filter({ $0.wrappedTransactionType == .expense }).reduce(0, { $0 + $1.amount })
         return numberFormatter.string(from: sumExpenses as NSNumber) ?? "$US0.00"
     }
     
     private var income: String {
-        let sumIncome = transactionsCoreData.filter({ $0.wrappedTransactionType == .income }).reduce(0, { $0 + $1.amount })
+        let sumIncome = transactions.filter({ $0.wrappedTransactionType == .income }).reduce(0, { $0 + $1.amount })
         return numberFormatter.string(from: sumIncome as NSNumber) ?? "$US0.00"
     }
     
     private var total: String {
-        let sumExpenses = transactionsCoreData.filter({ $0.wrappedTransactionType == .expense }).reduce(0, { $0 + $1.amount })
-        let sumIncome = transactionsCoreData.filter({ $0.wrappedTransactionType == .income }).reduce(0, { $0 + $1.amount })
+        let sumExpenses = transactions.filter({ $0.wrappedTransactionType == .expense }).reduce(0, { $0 + $1.amount })
+        let sumIncome = transactions.filter({ $0.wrappedTransactionType == .income }).reduce(0, { $0 + $1.amount })
         let total = sumIncome - sumExpenses
         return numberFormatter.string(from: total as NSNumber) ?? "$US0.00"
     }
@@ -70,7 +69,7 @@ struct HomeView: View {
         VStack {
             Spacer()
             NavigationLink {
-                AddTransactionView(transactions: $transactions)
+                AddTransactionView()
             } label: {
                 Text("+")
                     .font(.largeTitle)
@@ -154,10 +153,10 @@ struct HomeView: View {
             })
             .navigationTitle("Income")
             .navigationDestination(item: $transactionToEdit, destination: { transactionToEdit in
-                AddTransactionView(transactions: $transactions, transactionToEdit: transactionToEdit)
+                AddTransactionView(transactionToEdit: transactionToEdit)
             })
             .navigationDestination(isPresented: $showAddTransactionView, destination: {
-                AddTransactionView(transactions: $transactions)
+                AddTransactionView()
             })
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -174,7 +173,7 @@ struct HomeView: View {
     
     private func delete(at offsets: IndexSet) {
         for index in offsets {
-            let transactionToDelete = transactionsCoreData[index]
+            let transactionToDelete = transactions[index]
             viewContext.delete(transactionToDelete)
         }
     }
